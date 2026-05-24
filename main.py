@@ -33,5 +33,9 @@ def defender_advanced_hunting_tool(query: str, timespan: str = "P1D") -> list[di
     return defender_advanced_hunting(query, timespan)
 
 
-if __name__ == "__main__":
+def main():
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()
