@@ -27,6 +27,12 @@ class SentinelClient:
 
     def list_incidents(self, status: str | None, severity: str | None,
                        top: int) -> list[dict]:
+        _VALID_STATUS = {"New", "Active", "Closed"}
+        _VALID_SEVERITY = {"High", "Medium", "Low", "Informational"}
+        if status and status not in _VALID_STATUS:
+            raise ValueError(f"Invalid status {status!r}. Must be one of: {_VALID_STATUS}")
+        if severity and severity not in _VALID_SEVERITY:
+            raise ValueError(f"Invalid severity {severity!r}. Must be one of: {_VALID_SEVERITY}")
         filters = []
         if status:
             filters.append(f"properties/status eq '{status}'")
@@ -74,7 +80,7 @@ class SentinelClient:
                 "kind": e.kind,
                 **{k: v for k, v in (getattr(e, "additional_properties", None) or {}).items()},
             }
-            for e in getattr(entities_resp, "entities", [])
+            for e in (getattr(entities_resp, "entities", None) or [])
         ]
         return result
 
@@ -85,6 +91,6 @@ class SentinelClient:
             "title": getattr(props, "title", None),
             "severity": getattr(props, "severity", None),
             "status": getattr(props, "status", None),
-            "createdTime": str(getattr(props, "created_time_utc", None)),
+            "createdTime": getattr(props, "created_time_utc", None),
             "owner": getattr(getattr(props, "owner", None), "assigned_to", None),
         }

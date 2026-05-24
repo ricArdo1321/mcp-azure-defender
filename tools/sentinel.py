@@ -10,7 +10,7 @@ _ISO_DURATION_RE = re.compile(
 
 def _parse_timespan(timespan: str) -> timedelta:
     m = _ISO_DURATION_RE.fullmatch(timespan)
-    if not m:
+    if not m or not any(m.groups()):
         raise ValueError(f"Invalid ISO 8601 duration: {timespan!r}")
     days = int(m.group(1) or 0)
     hours = int(m.group(2) or 0)
