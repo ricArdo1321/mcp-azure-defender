@@ -8,7 +8,26 @@
       "Bash(Sort-Object)",
       "Bash(git init *)",
       "Bash(git config *)",
-      "Bash(rtk git *)"
+      "Bash(rtk git *)",
+      "Bash(pip --version)",
+      "Bash(rtk pip *)",
+      "Bash(rtk pytest *)",
+      "Bash(pip index *)",
+      "Bash(rtk find *)",
+      "Bash(Get-ChildItem -Path . -Recurse -Include \"__init__.py\")",
+      "Bash(rtk read *)",
+      "Bash(python -m pip show mcp-azure-defender)",
+      "Bash(python -c \"import pytest; print\\(pytest.__version__\\)\")",
+      "Bash(python -c \"import config; print\\('Module loads correctly'\\); print\\('load_dotenv\\(\\) called at module level'\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(python3)",
+      "Bash(python3 -c \"from clients.defender_client import DefenderClient, _timedelta_to_ago, _DEFENDER_SCOPE, _HUNTING_URL; print\\('All imports successful'\\)\")",
+      "Bash(python -c \"from mcp.server.fastmcp import FastMCP; mcp = FastMCP\\('test'\\); print\\(dir\\(mcp\\)\\)\")",
+      "Bash(python -c \"import main; print\\('OK'\\)\")",
+      "Bash(python -c \"from main import mcp; print\\('Tool count:', len\\(mcp._tool_manager._tools\\)\\); print\\('Tools:', list\\(mcp._tool_manager._tools.keys\\(\\)\\)\\)\")",
+      "Bash(powershell -Command \"Write-Host \\(Resolve-Path .\\).Path\")",
+      "Bash(gh auth *)",
+      "Bash(rtk gh *)"
     ]
   }
 }
