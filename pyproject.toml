@@ -22,6 +22,8 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# Explicitly declare packages for hatchling since we don't use a src/ layout
+# and the project name (mcp-azure-defender) doesn't match any root directory
 [tool.hatch.build.targets.wheel]
 packages = ["clients", "tools"]
 
