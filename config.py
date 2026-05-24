@@ -1,7 +1,4 @@
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
 
 _REQUIRED = [
     "AZURE_SUBSCRIPTION_ID",

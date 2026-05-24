@@ -15,19 +15,19 @@ pip install -e ".[dev]"
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in your Azure details:
+Set the required environment variables. Two options:
 
-```bash
-copy .env.example .env
+**Option A — Variables de entorno del sistema (Windows):**
+```powershell
+[System.Environment]::SetEnvironmentVariable("AZURE_SUBSCRIPTION_ID", "<your-sub-id>", "User")
+[System.Environment]::SetEnvironmentVariable("AZURE_RESOURCE_GROUP", "<your-rg>", "User")
+[System.Environment]::SetEnvironmentVariable("SENTINEL_WORKSPACE_NAME", "<your-ws>", "User")
+[System.Environment]::SetEnvironmentVariable("LOG_ANALYTICS_WORKSPACE_ID", "<your-la-id>", "User")
 ```
+Restart terminal after setting. Changes persist across sessions.
 
-Edit `.env`:
-```
-AZURE_SUBSCRIPTION_ID=<your Azure subscription ID>
-AZURE_RESOURCE_GROUP=<resource group containing your Sentinel workspace>
-SENTINEL_WORKSPACE_NAME=<your Sentinel workspace name>
-LOG_ANALYTICS_WORKSPACE_ID=<your Log Analytics workspace ID (GUID)>
-```
+**Option B — Claude Desktop config (recomendado para uso con MCP):**
+Set them directly in `claude_desktop_config.json` — see _Register in Claude Desktop_ section below.
 
 To find your Log Analytics workspace ID:
 ```bash
@@ -55,7 +55,7 @@ Expected: 18 tests passing (all mocked, no Azure connectivity required).
 
 ## Test Connectivity
 
-After configuring `.env` and authenticating:
+After setting env vars and authenticating:
 
 **Test Sentinel KQL:**
 ```python
@@ -130,6 +130,6 @@ Restart Claude Desktop after editing. The tools will appear in the tool picker.
 
 **`403 Forbidden` from Defender** — Your account lacks `ThreatHunting.Read.All` on `api.security.microsoft.com`. Contact your Azure AD admin.
 
-**`Missing required env vars`** — Check your `.env` file has all 4 variables set.
+**`Missing required env vars`** — Set all 4 env vars (system or Claude Desktop config `env` section).
 
 **`Partial query result`** — Query exceeded Log Analytics limits. Narrow the time range or add more filters.
