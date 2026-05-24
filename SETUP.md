@@ -1,135 +1,104 @@
-# MCP Azure Defender & Sentinel — Setup Guide
+# Setup Guide
 
 ## Prerequisites
 
 - Python 3.11+
-- Azure CLI installed and logged in (`az login`)
+- [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) installed
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) installed (for uvx method)
 - Access to a Microsoft Sentinel workspace
 - Access to Microsoft 365 Defender (for Advanced Hunting)
 
-## Installation
+## Step 1 — Authenticate with Azure
 
 ```bash
-pip install -e ".[dev]"
+az login
+az account set --subscription <your-subscription-id>
 ```
 
-## Configuration
+For M365 Defender, your account needs `ThreatHunting.Read.All` on `api.security.microsoft.com`.
 
-Set the required environment variables. Two options:
+## Step 2 — Find your workspace values
 
-**Option A — Variables de entorno del sistema (Windows):**
+```bash
+# Subscription ID
+az account show --query id -o tsv
+
+# List all Log Analytics workspaces (shows name, resource group, and workspace ID)
+az monitor log-analytics workspace list \
+  --query "[].{rg:resourceGroup, name:name, workspaceId:customerId}" \
+  -o table
+```
+
+## Step 3 — Set environment variables
+
 ```powershell
 [System.Environment]::SetEnvironmentVariable("AZURE_SUBSCRIPTION_ID", "<your-sub-id>", "User")
 [System.Environment]::SetEnvironmentVariable("AZURE_RESOURCE_GROUP", "<your-rg>", "User")
-[System.Environment]::SetEnvironmentVariable("SENTINEL_WORKSPACE_NAME", "<your-ws>", "User")
-[System.Environment]::SetEnvironmentVariable("LOG_ANALYTICS_WORKSPACE_ID", "<your-la-id>", "User")
-```
-Restart terminal after setting. Changes persist across sessions.
-
-**Option B — Claude Desktop config (recomendado para uso con MCP):**
-Set them directly in `claude_desktop_config.json` — see _Register in Claude Desktop_ section below.
-
-To find your Log Analytics workspace ID:
-```bash
-az monitor log-analytics workspace show --resource-group <rg> --workspace-name <ws> --query customerId -o tsv
+[System.Environment]::SetEnvironmentVariable("SENTINEL_WORKSPACE_NAME", "<your-ws-name>", "User")
+[System.Environment]::SetEnvironmentVariable("LOG_ANALYTICS_WORKSPACE_ID", "<your-ws-guid>", "User")
 ```
 
-## Authentication
+Restart your terminal after setting. Variables persist across sessions.
 
-Authenticate with Azure CLI before starting the server:
-```bash
-az login
-az account set --subscription <AZURE_SUBSCRIPTION_ID>
-```
+## Step 4 — Register in Claude Desktop
 
-For M365 Defender Advanced Hunting, your account must have the `ThreatHunting.Read.All` permission on `api.security.microsoft.com`.
-
-## Verify Installation
-
-Run the test suite:
-```bash
-pytest -v
-```
-
-Expected: 18 tests passing (all mocked, no Azure connectivity required).
-
-## Test Connectivity
-
-After setting env vars and authenticating:
-
-**Test Sentinel KQL:**
-```python
-python -c "
-from tools.sentinel import run_kql_query
-result = run_kql_query('SecurityAlert | limit 3', 'P1D')
-print(result)
-"
-```
-
-**Test Sentinel Incidents:**
-```python
-python -c "
-from tools.sentinel import list_incidents
-result = list_incidents(status='Active', top=5)
-print(result)
-"
-```
-
-**Test Defender Advanced Hunting:**
-```python
-python -c "
-from tools.defender import defender_advanced_hunting
-result = defender_advanced_hunting('DeviceInfo | limit 3', 'P1D')
-print(result)
-"
-```
-
-## Start MCP Server
-
-```bash
-python main.py
-```
-
-The server listens on stdio — Claude Desktop manages the process lifecycle.
-
-## Register in Claude Desktop
-
-Edit `%APPDATA%\Claude\claude_desktop_config.json`:
+Edit `%APPDATA%\Claude\claude_desktop_config.json` and add:
 
 ```json
 {
   "mcpServers": {
     "azure-defender": {
-      "command": "python",
-      "args": ["C:\\Users\\Ricardo\\OneDrive\\Escritorio\\proyectos\\mcp Azure-Defender\\main.py"],
-      "env": {
-        "AZURE_SUBSCRIPTION_ID": "<your-subscription-id>",
-        "AZURE_RESOURCE_GROUP": "<your-resource-group>",
-        "SENTINEL_WORKSPACE_NAME": "<your-workspace-name>",
-        "LOG_ANALYTICS_WORKSPACE_ID": "<your-workspace-id>"
-      }
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ricArdo1321/mcp-azure-defender", "mcp-azure-defender"],
+      "env": {}
     }
   }
 }
 ```
 
-Restart Claude Desktop after editing. The tools will appear in the tool picker.
+Restart Claude Desktop. `uvx` downloads and installs the package from GitHub on first launch.
 
-## Available Tools
+## Step 5 — Verify connectivity
 
-| Tool | Description |
-|---|---|
-| `run_kql_query_tool` | Execute KQL against Sentinel Log Analytics |
-| `list_incidents_tool` | List Sentinel incidents with optional filters |
-| `get_incident_details_tool` | Get full incident details with alerts and entities |
-| `defender_advanced_hunting_tool` | Execute KQL against M365 Defender tables |
+```python
+# Run from the project directory after pip install -e .
+python -c "
+from tools.sentinel import run_kql_query
+print(run_kql_query('SecurityAlert | limit 3', 'P7D'))
+"
+```
+
+Expected: list of alert dicts (empty list if no alerts in timespan — not an error).
+
+```python
+python -c "
+from tools.sentinel import list_incidents
+print(list_incidents(status='Active', top=5))
+"
+```
+
+```python
+python -c "
+from tools.defender import defender_advanced_hunting
+print(defender_advanced_hunting('DeviceInfo | limit 3', 'P1D'))
+"
+```
+
+## Development setup
+
+```bash
+git clone https://github.com/ricArdo1321/mcp-azure-defender
+cd mcp-azure-defender
+pip install -e ".[dev]"
+pytest -v  # 18 tests, no Azure connectivity required
+```
 
 ## Troubleshooting
 
-**`error: Run 'az login' first`** — Run `az login` and retry.
-
-**`403 Forbidden` from Defender** — Your account lacks `ThreatHunting.Read.All` on `api.security.microsoft.com`. Contact your Azure AD admin.
-
-**`Missing required env vars`** — Set all 4 env vars (system or Claude Desktop config `env` section).
-
-**`Partial query result`** — Query exceeded Log Analytics limits. Narrow the time range or add more filters.
+| Error | Fix |
+|---|---|
+| `Missing required env vars` | Set all 4 env vars and restart terminal |
+| `Run 'az login' first` | Run `az login` and set subscription |
+| `403 Forbidden` (Defender) | Account lacks `ThreatHunting.Read.All` — contact Azure AD admin |
+| `Partial query result` | Add filters or narrow timespan |
+| Tools not in Claude Desktop | Validate JSON in `claude_desktop_config.json`, restart Claude Desktop |
