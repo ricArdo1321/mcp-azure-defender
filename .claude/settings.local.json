@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk npx *)",
+      "Bash(rtk ls *)",
+      "Bash(Get-ChildItem -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "Bash(Sort-Object)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(rtk git *)"
+    ]
+  }
+}
