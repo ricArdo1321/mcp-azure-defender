@@ -27,7 +27,9 @@
       "Bash(python -c \"from main import mcp; print\\('Tool count:', len\\(mcp._tool_manager._tools\\)\\); print\\('Tools:', list\\(mcp._tool_manager._tools.keys\\(\\)\\)\\)\")",
       "Bash(powershell -Command \"Write-Host \\(Resolve-Path .\\).Path\")",
       "Bash(gh auth *)",
-      "Bash(rtk gh *)"
+      "Bash(rtk gh *)",
+      "Bash(AZURE_SUBSCRIPTION_ID=85e04a91-5e0d-40ec-8a6e-25a13849136a AZURE_RESOURCE_GROUP=RG-STCapital-CiberSeguridad SENTINEL_WORKSPACE_NAME=Sentinel-STCapital LOG_ANALYTICS_WORKSPACE_ID=cfb2ece8-2dd1-4a84-b007-2156c29fa292 python -c ' *)",
+      "Bash(dir %APPDATA%\\\\Claude\\\\\" 2>nul || echo DIR_NOT_FOUND\" *)"
     ]
   }
 }
