@@ -58,7 +58,7 @@ Claude Code / Claude Desktop
 
 ## 3. Configuration
 
-Environment variables (required at startup):
+Environment variables (required when a Sentinel tool is invoked):
 
 ```env
 AZURE_SUBSCRIPTION_ID=
@@ -67,7 +67,18 @@ SENTINEL_WORKSPACE_NAME=
 LOG_ANALYTICS_WORKSPACE_ID=
 ```
 
-Server fails fast on startup if any variable is missing, with an explicit error message naming the missing var.
+Configuration resolution follows this order:
+
+1. Read the MCP process environment through `os.environ`.
+2. On Windows only, when one or more values are absent from the process
+   environment, read the missing values from the current user's persistent
+   environment (`HKCU\Environment`).
+3. If values are still absent, return an explicit tool error naming each
+   missing variable.
+
+The fallback is needed because Claude Desktop can start MCP child processes
+without forwarding user-scoped environment variables. Values remain outside
+`claude_desktop_config.json`; the JSON stores no workspace identifiers.
 
 ---
 
@@ -144,7 +155,7 @@ mcp-azure-defender/
 ├── clients/
 │   ├── sentinel_client.py   # LogsQueryClient + SecurityInsights wrapper
 │   └── defender_client.py   # httpx client for M365 Defender API
-├── config.py                # Reads and validates env vars at startup
+├── config.py                # Resolves and validates Sentinel config values
 ├── .env.example             # Template with all required variables
 └── pyproject.toml           # Dependencies and project metadata
 ```
@@ -172,25 +183,23 @@ Claude calls tool
 | API timeout | Retry once with 2s backoff, then structured error |
 | KQL syntax error | Propagate Azure error message verbatim |
 | Missing permissions | Error includes required scope/role |
-| Missing env var at startup | Fail fast, name the missing variable |
+| Missing Sentinel config value at tool call | Return structured error naming the missing variable |
 
 ---
 
 ## 8. MCP Registration (Claude Desktop)
 
-`claude_desktop_config.json`:
+`claude_desktop_config.json` uses a GitHub ZIP source because `uvx` cannot
+reliably find `git.exe` when launched by Claude Desktop. Environment values
+remain in the Windows user environment and are not included here:
+
 ```json
 {
   "mcpServers": {
     "azure-defender": {
-      "command": "python",
-      "args": ["-m", "mcp_azure_defender"],
-      "env": {
-        "AZURE_SUBSCRIPTION_ID": "...",
-        "AZURE_RESOURCE_GROUP": "...",
-        "SENTINEL_WORKSPACE_NAME": "...",
-        "LOG_ANALYTICS_WORKSPACE_ID": "..."
-      }
+      "command": "uvx",
+      "args": ["--from", "mcp-azure-defender @ https://github.com/ricArdo1321/mcp-azure-defender/archive/refs/heads/main.zip", "mcp-azure-defender"],
+      "env": {}
     }
   }
 }
