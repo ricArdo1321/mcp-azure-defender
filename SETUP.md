@@ -32,6 +32,8 @@ az monitor log-analytics workspace list \
 
 ## Step 3 — Set environment variables
 
+**Windows** (PowerShell — persists across sessions):
+
 ```powershell
 [System.Environment]::SetEnvironmentVariable("AZURE_SUBSCRIPTION_ID", "<your-sub-id>", "User")
 [System.Environment]::SetEnvironmentVariable("AZURE_RESOURCE_GROUP", "<your-rg>", "User")
@@ -39,13 +41,34 @@ az monitor log-analytics workspace list \
 [System.Environment]::SetEnvironmentVariable("LOG_ANALYTICS_WORKSPACE_ID", "<your-ws-guid>", "User")
 ```
 
-Restart your terminal after setting. Variables persist across sessions.
-On Windows, the MCP reads these user-scoped values directly if Claude Desktop
+On Windows, the MCP reads these user-scoped registry values directly if Claude Desktop
 does not forward them to its child process; do not place their values in the JSON.
+
+**macOS / Linux** — add to `~/.zshrc`, `~/.bashrc`, or `~/.zshenv`:
+
+```bash
+export AZURE_SUBSCRIPTION_ID="<your-sub-id>"
+export AZURE_RESOURCE_GROUP="<your-rg>"
+export SENTINEL_WORKSPACE_NAME="<your-ws-name>"
+export LOG_ANALYTICS_WORKSPACE_ID="<your-ws-guid>"
+```
+
+Reload your shell (`source ~/.zshrc`) or open a new terminal. Claude Desktop on
+macOS/Linux is a GUI app and may not inherit shell env vars — if tools fail with
+`Missing required env vars`, add the four variables directly to the `env` block in
+the config JSON (Step 4) as a reliable fallback.
 
 ## Step 4 — Register in Claude Desktop
 
-Edit `%APPDATA%\Claude\claude_desktop_config.json` and add:
+Edit the config file for your platform:
+
+| Platform | Path |
+|---|---|
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Linux | `~/.config/claude/claude_desktop_config.json` |
+
+Add:
 
 ```json
 {
@@ -100,9 +123,9 @@ pytest -v  # 21 tests, no Azure connectivity required
 
 | Error | Fix |
 |---|---|
-| `Missing required env vars` | Set all 4 variables in the Windows user environment and restart Claude Desktop |
+| `Missing required env vars` | Set all 4 variables (Step 3) and restart Claude Desktop; on macOS/Linux also try adding them to the `env` block in the JSON |
 | `Run 'az login' first` | Run `az login` and set subscription |
 | `403 Forbidden` (Defender) | Account lacks `AdvancedQuery.Read` or the Defender `View Data` role — contact your Microsoft Entra administrator |
 | `Partial query result` | Add filters or narrow timespan |
-| Tools not in Claude Desktop | Validate JSON in `claude_desktop_config.json`, restart Claude Desktop |
+| Tools not in Claude Desktop | Validate JSON in the config file for your platform (see Step 4 table), restart Claude Desktop |
 | Updated code is not loaded | Run `uv cache clean mcp-azure-defender` or configure a ZIP URL pinned to the required GitHub commit |
