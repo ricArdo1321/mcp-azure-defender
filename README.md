@@ -25,7 +25,7 @@ main.py  (FastMCP server)
     │       └── clients/sentinel_client.py   (azure-monitor-query + azure-mgmt-securityinsight)
     └── tools/defender.py     defender_advanced_hunting
             └── clients/defender_client.py   (httpx → api.security.microsoft.com)
-config.py  (env var validation — fails fast on missing vars)
+config.py  (process env + Windows user env fallback for Sentinel settings)
 ```
 
 Auth: `AzureCliCredential` — uses your active `az login` session. No secrets in code or config.
@@ -57,14 +57,14 @@ Add to `%APPDATA%\Claude\claude_desktop_config.json`:
   "mcpServers": {
     "azure-defender": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/ricArdo1321/mcp-azure-defender", "mcp-azure-defender"],
+      "args": ["--from", "mcp-azure-defender @ https://github.com/ricArdo1321/mcp-azure-defender/archive/refs/heads/main.zip", "mcp-azure-defender"],
       "env": {}
     }
   }
 }
 ```
 
-Set env vars at system level (persist across sessions):
+Set env vars at user level (persist across sessions and stay out of the JSON):
 
 ```powershell
 [System.Environment]::SetEnvironmentVariable("AZURE_SUBSCRIPTION_ID", "<your-sub-id>", "User")
@@ -72,6 +72,9 @@ Set env vars at system level (persist across sessions):
 [System.Environment]::SetEnvironmentVariable("SENTINEL_WORKSPACE_NAME", "<your-ws>", "User")
 [System.Environment]::SetEnvironmentVariable("LOG_ANALYTICS_WORKSPACE_ID", "<your-la-id>", "User")
 ```
+
+On Windows, the MCP falls back to these user-scoped values when Claude Desktop
+does not forward them to its child process.
 
 Restart Claude Desktop. `uvx` installs and runs the package automatically on first launch.
 
@@ -131,14 +134,14 @@ DeviceProcessEvents
 git clone https://github.com/ricArdo1321/mcp-azure-defender
 cd mcp-azure-defender
 pip install -e ".[dev]"
-pytest -v  # 18 tests, all mocked — no Azure connectivity required
+pytest -v  # 21 tests, all mocked — no Azure connectivity required
 ```
 
 See [SETUP.md](SETUP.md) for full connectivity testing and troubleshooting.
 
 ## Troubleshooting
 
-**`Missing required env vars`** — Set all 4 env vars and restart the terminal / Claude Desktop.
+**`Missing required env vars`** — Set all 4 variables in the Windows user environment and restart Claude Desktop.
 
 **`Run 'az login' first`** — Run `az login` and `az account set --subscription <id>`.
 
@@ -147,3 +150,7 @@ See [SETUP.md](SETUP.md) for full connectivity testing and troubleshooting.
 **`Partial query result`** — Query exceeded Log Analytics row limits. Add more filters or narrow the timespan.
 
 **Tools not appearing in Claude Desktop** — Check `%APPDATA%\Claude\claude_desktop_config.json` is valid JSON and restart Claude Desktop.
+
+**An update is not taking effect** — `uvx` can retain a wheel built from an
+earlier `main.zip`. Run `uv cache clean mcp-azure-defender` or use a ZIP URL
+pinned to the desired GitHub commit.

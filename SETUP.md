@@ -40,6 +40,8 @@ az monitor log-analytics workspace list \
 ```
 
 Restart your terminal after setting. Variables persist across sessions.
+On Windows, the MCP reads these user-scoped values directly if Claude Desktop
+does not forward them to its child process; do not place their values in the JSON.
 
 ## Step 4 — Register in Claude Desktop
 
@@ -50,7 +52,7 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json` and add:
   "mcpServers": {
     "azure-defender": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/ricArdo1321/mcp-azure-defender", "mcp-azure-defender"],
+      "args": ["--from", "mcp-azure-defender @ https://github.com/ricArdo1321/mcp-azure-defender/archive/refs/heads/main.zip", "mcp-azure-defender"],
       "env": {}
     }
   }
@@ -91,15 +93,16 @@ print(defender_advanced_hunting('DeviceInfo | limit 3', 'P1D'))
 git clone https://github.com/ricArdo1321/mcp-azure-defender
 cd mcp-azure-defender
 pip install -e ".[dev]"
-pytest -v  # 18 tests, no Azure connectivity required
+pytest -v  # 21 tests, no Azure connectivity required
 ```
 
 ## Troubleshooting
 
 | Error | Fix |
 |---|---|
-| `Missing required env vars` | Set all 4 env vars and restart terminal |
+| `Missing required env vars` | Set all 4 variables in the Windows user environment and restart Claude Desktop |
 | `Run 'az login' first` | Run `az login` and set subscription |
 | `403 Forbidden` (Defender) | Account lacks `AdvancedQuery.Read` or the Defender `View Data` role — contact your Microsoft Entra administrator |
 | `Partial query result` | Add filters or narrow timespan |
 | Tools not in Claude Desktop | Validate JSON in `claude_desktop_config.json`, restart Claude Desktop |
+| Updated code is not loaded | Run `uv cache clean mcp-azure-defender` or configure a ZIP URL pinned to the required GitHub commit |
