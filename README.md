@@ -35,7 +35,7 @@ Auth: `AzureCliCredential` — uses your active `az login` session. No secrets i
 - Python 3.11+
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) — logged in with `az login`
 - Access to a Microsoft Sentinel Log Analytics workspace
-- `ThreatHunting.Read.All` permission on `api.security.microsoft.com` (for Defender tool)
+- `AdvancedQuery.Read` delegated permission and the `View Data` role in Defender (for Defender tool)
 
 ## Environment Variables
 
@@ -142,7 +142,7 @@ See [SETUP.md](SETUP.md) for full connectivity testing and troubleshooting.
 
 **`Run 'az login' first`** — Run `az login` and `az account set --subscription <id>`.
 
-**`403 Forbidden` from Defender** — Account lacks `ThreatHunting.Read.All`. Contact your Azure AD admin.
+**`403 Forbidden` from Defender** — Account lacks `AdvancedQuery.Read` or the Defender `View Data` role. Contact your Microsoft Entra administrator.
 
 **`Partial query result`** — Query exceeded Log Analytics row limits. Add more filters or narrow the timespan.
 

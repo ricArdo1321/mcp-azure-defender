@@ -2,7 +2,7 @@ from datetime import timedelta
 import httpx
 from azure.identity import AzureCliCredential
 
-_DEFENDER_SCOPE = "https://api.security.microsoft.com/.default"
+_DEFENDER_SCOPE = "https://api.securitycenter.microsoft.com/.default"
 _HUNTING_URL = "https://api.security.microsoft.com/api/advancedqueries/run"
 
 

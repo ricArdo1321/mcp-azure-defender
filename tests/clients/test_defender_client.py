@@ -41,3 +41,14 @@ def test_run_hunting_query_raises_on_http_error(mock_credential, respx_mock):
     client = DefenderClient()
     with pytest.raises(RuntimeError, match="403"):
         client.run_hunting_query("DeviceEvents | limit 1", timedelta(hours=1))
+
+
+def test_get_token_uses_legacy_defender_resource(mock_credential):
+    from clients.defender_client import DefenderClient
+
+    client = DefenderClient()
+    client._get_token()
+
+    mock_credential.get_token.assert_called_once_with(
+        "https://api.securitycenter.microsoft.com/.default"
+    )

@@ -30,7 +30,8 @@
       "Bash(rtk gh *)",
       "Bash(AZURE_SUBSCRIPTION_ID=85e04a91-5e0d-40ec-8a6e-25a13849136a AZURE_RESOURCE_GROUP=RG-STCapital-CiberSeguridad SENTINEL_WORKSPACE_NAME=Sentinel-STCapital LOG_ANALYTICS_WORKSPACE_ID=cfb2ece8-2dd1-4a84-b007-2156c29fa292 python -c ' *)",
       "Bash(dir %APPDATA%\\\\Claude\\\\\" 2>nul || echo DIR_NOT_FOUND\" *)",
-      "PowerShell(uvx *)"
+      "PowerShell(uvx *)",
+      "Bash(git *)"
     ]
   }
 }

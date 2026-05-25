@@ -15,7 +15,8 @@ az login
 az account set --subscription <your-subscription-id>
 ```
 
-For M365 Defender, your account needs `ThreatHunting.Read.All` on `api.security.microsoft.com`.
+For Defender Advanced Hunting through this server, your account needs the delegated
+`AdvancedQuery.Read` permission and the `View Data` role in Defender.
 
 ## Step 2 — Find your workspace values
 
@@ -99,6 +100,6 @@ pytest -v  # 18 tests, no Azure connectivity required
 |---|---|
 | `Missing required env vars` | Set all 4 env vars and restart terminal |
 | `Run 'az login' first` | Run `az login` and set subscription |
-| `403 Forbidden` (Defender) | Account lacks `ThreatHunting.Read.All` — contact Azure AD admin |
+| `403 Forbidden` (Defender) | Account lacks `AdvancedQuery.Read` or the Defender `View Data` role — contact your Microsoft Entra administrator |
 | `Partial query result` | Add filters or narrow timespan |
 | Tools not in Claude Desktop | Validate JSON in `claude_desktop_config.json`, restart Claude Desktop |

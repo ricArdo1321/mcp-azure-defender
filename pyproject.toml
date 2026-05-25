@@ -25,10 +25,9 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Explicitly declare packages for hatchling since we don't use a src/ layout
-# and the project name (mcp-azure-defender) doesn't match any root directory
+# Explicitly ship the root entrypoint modules together with their packages.
 [tool.hatch.build.targets.wheel]
-packages = ["clients", "tools"]
+only-include = ["main.py", "config.py", "clients", "tools"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
