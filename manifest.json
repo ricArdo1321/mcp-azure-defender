@@ -1,0 +1,137 @@
+{
+  "$schema": "https://claude.ai/integrations/manifest/v1",
+  "name": "mcp-azure-defender",
+  "displayName": "Azure Defender & Sentinel",
+  "version": "0.1.0",
+  "description": "MCP server for Microsoft Sentinel and Microsoft 365 Defender. Query Sentinel Log Analytics with KQL, manage incidents, and run Advanced Hunting queries against M365 Defender — all from Claude.",
+  "homepage": "https://github.com/ricArdo1321/mcp-azure-defender",
+  "repository": "https://github.com/ricArdo1321/mcp-azure-defender",
+  "license": "MIT",
+  "author": {
+    "name": "Ricardo",
+    "email": "sqsricardo@gmail.com"
+  },
+  "categories": ["security", "azure", "microsoft", "cloud"],
+  "keywords": ["microsoft-sentinel", "azure-defender", "m365-defender", "kql", "siem", "soc"],
+  "server": {
+    "type": "stdio",
+    "command": "uvx",
+    "args": [
+      "--from",
+      "mcp-azure-defender @ https://github.com/ricArdo1321/mcp-azure-defender/archive/refs/heads/main.zip",
+      "mcp-azure-defender"
+    ]
+  },
+  "tools": [
+    {
+      "name": "run_kql_query_tool",
+      "description": "Execute a KQL query against a Microsoft Sentinel Log Analytics workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "KQL query string"
+          },
+          "timespan": {
+            "type": "string",
+            "description": "ISO 8601 duration (e.g. P1D, PT1H, P7D). Defaults to P1D.",
+            "default": "P1D"
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "list_incidents_tool",
+      "description": "List Microsoft Sentinel incidents with optional status and severity filters.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Filter by status: New | Active | Closed"
+          },
+          "severity": {
+            "type": "string",
+            "description": "Filter by severity: High | Medium | Low | Informational"
+          },
+          "top": {
+            "type": "integer",
+            "description": "Maximum number of incidents to return. Defaults to 50.",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "get_incident_details_tool",
+      "description": "Get full details for a Sentinel incident, including all associated alerts and entities.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Sentinel incident ID (GUID)"
+          }
+        },
+        "required": ["incident_id"]
+      }
+    },
+    {
+      "name": "defender_advanced_hunting_tool",
+      "description": "Execute a KQL query against Microsoft 365 Defender Advanced Hunting tables.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "KQL query targeting M365 Defender tables (e.g. DeviceProcessEvents, AlertEvidence)"
+          },
+          "timespan": {
+            "type": "string",
+            "description": "ISO 8601 duration (e.g. P1D, PT1H, P7D). Defaults to P1D.",
+            "default": "P1D"
+          }
+        },
+        "required": ["query"]
+      }
+    }
+  ],
+  "configuration": {
+    "properties": {
+      "AZURE_SUBSCRIPTION_ID": {
+        "type": "string",
+        "description": "Azure subscription ID. Run: az account show --query id -o tsv",
+        "required": true,
+        "secret": false
+      },
+      "AZURE_RESOURCE_GROUP": {
+        "type": "string",
+        "description": "Resource group that contains the Sentinel workspace.",
+        "required": true,
+        "secret": false
+      },
+      "SENTINEL_WORKSPACE_NAME": {
+        "type": "string",
+        "description": "Sentinel Log Analytics workspace name.",
+        "required": true,
+        "secret": false
+      },
+      "LOG_ANALYTICS_WORKSPACE_ID": {
+        "type": "string",
+        "description": "Log Analytics workspace GUID. Run: az monitor log-analytics workspace show --resource-group <rg> --workspace-name <ws> --query customerId -o tsv",
+        "required": true,
+        "secret": false
+      }
+    }
+  },
+  "authentication": {
+    "type": "azure-cli",
+    "description": "Uses the active Azure CLI session (az login). No secrets are stored in config."
+  },
+  "requirements": {
+    "runtime": "python>=3.11",
+    "tools": ["az (Azure CLI) — logged in with az login"]
+  }
+}
